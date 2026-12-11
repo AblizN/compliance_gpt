@@ -15,7 +15,7 @@ REFUSAL = {"answer": "Not in my sources.", "sources": [], "refused": True}
 client = OpenAI()
 
 
-def retrieve(question: str, k: int = 5) -> QueryResult:
+def retrieve(question: str, k: int = config.TOP_K) -> QueryResult:
     """Top-k chunks for one question, reusing search.py."""
     return search.search(question, k=k)
 
@@ -36,20 +36,22 @@ def build_sources(results: QueryResult) -> list[dict]:
     """Same order as the context, so [n] in the answer is sources[n-1]."""
     documents = (results.get("documents") or [[]])[0]
     metadatas = (results.get("metadatas") or [[]])[0]
+    distances = (results.get("distances") or [[]])[0]
 
     sources = []
-    for n, (doc, meta) in enumerate(zip(documents, metadatas), start=1):
+    for n, (doc, meta, dist) in enumerate(zip(documents, metadatas, distances), start=1):
         text = " ".join(doc.split())
         sources.append({
             "n": n,
             "regulation": meta["regulation"],
             "page": meta["page"],
+            "score": round(1 - dist, 3),
             "snippet": text[:200],
         })
     return sources
 
 
-def answer(question: str, k: int = 5) -> dict:
+def answer(question: str, k: int = config.TOP_K) -> dict:
     """Answer one question from the retrieved passages, with its sources."""
     results = retrieve(question, k)
 
@@ -79,12 +81,13 @@ def answer(question: str, k: int = 5) -> dict:
     }
 
 
-def print_result(result: dict) -> None:
+def print_result(result: dict, show_scores: bool = False) -> None:
     """The answer, then the numbered source list."""
     print(result["answer"])
     print()
     for source in result["sources"]:
-        print(f"[{source['n']}] {source['regulation']} p.{source['page']}  {source['snippet']}")
+        score = f"  (score {source['score']})" if show_scores else ""
+        print(f"[{source['n']}] {source['regulation']} p.{source['page']}{score}  {source['snippet']}")
 
 
 QUESTIONS = [
