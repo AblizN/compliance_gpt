@@ -14,3 +14,4 @@ CHROMA_DIR = os.path.join(DATA_DIR, "chroma")
 EMBED_MODEL = "text-embedding-3-small"
 CHAT_MODEL = "gpt-4o-mini"
 SIMILARITY_THRESHOLD = 0.44
+TOP_K = 5
