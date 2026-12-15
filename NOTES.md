@@ -46,25 +46,25 @@ answer.py retrieves five chunks, numbers them, fills prompts/answer.txt and make
 
 What is a DPIA?
 
-> A Data Protection Impact Assessment (DPIA) is a process required to evaluate the origin, nature, particularity, and severity of risks associated with the processing of personal data. It is particularly necessary in cases such as systematic and extensive evaluations based on automated processing, large-scale processing of special categories of data, or systematic monitoring of publicly accessible areas [1][2]. The outcome of the DPIA should inform the appropriate measures to ensure compliance with data protection regulations, and if a DPIA indicates a high risk that cannot be mitigated, a consultation with the supervisory authority is required prior to processing [2][3].
+A Data Protection Impact Assessment (DPIA) is a process required to evaluate the origin, nature, particularity, and severity of risks associated with the processing of personal data. It is particularly necessary in cases such as systematic and extensive evaluations based on automated processing, large-scale processing of special categories of data, or systematic monitoring of publicly accessible areas [1][2]. The outcome of the DPIA should inform the appropriate measures to ensure compliance with data protection regulations, and if a DPIA indicates a high risk that cannot be mitigated, a consultation with the supervisory authority is required prior to processing [2][3].
 
 What is the right to erasure?
 
-> The right to erasure, also known as the 'right to be forgotten,' allows a data subject to obtain the erasure of personal data concerning them without undue delay. This right applies when the personal data is no longer necessary for the purposes for which it was collected, when the data subject has withdrawn consent, or when the processing does not comply with the GDPR [1][3]. Additionally, if the controller has made the personal data public, they are obliged to inform other controllers processing that data to erase any links or copies [2][4].
+The right to erasure, also known as the 'right to be forgotten,' allows a data subject to obtain the erasure of personal data concerning them without undue delay. This right applies when the personal data is no longer necessary for the purposes for which it was collected, when the data subject has withdrawn consent, or when the processing does not comply with the GDPR [1][3]. Additionally, if the controller has made the personal data public, they are obliged to inform other controllers processing that data to erase any links or copies [2][4].
 
 What are the lawful bases for processing?
 
-> The lawful bases for processing include:
->
-> 1. Compliance with a legal obligation to which the controller is subject.
-> 2. Processing necessary for the performance of a task carried out in the public interest or in the exercise of official authority.
-> 3. Further processing for archiving purposes in the public interest, scientific or historical research purposes, or statistical purposes, which should be considered compatible lawful processing operations [1][2].
-> 4. Processing based on the vital interest of another natural person, which should occur only when no other legal basis is manifestly applicable [3].
-> 5. Legitimate interests of the controller, provided that these do not override the fundamental rights and freedoms of the data subject [3][5].
+The lawful bases for processing include:
+
+1. Compliance with a legal obligation to which the controller is subject.
+2. Processing necessary for the performance of a task carried out in the public interest or in the exercise of official authority.
+3. Further processing for archiving purposes in the public interest, scientific or historical research purposes, or statistical purposes, which should be considered compatible lawful processing operations [1][2].
+4. Processing based on the vital interest of another natural person, which should occur only when no other legal basis is manifestly applicable [3].
+5. Legitimate interests of the controller, provided that these do not override the fundamental rights and freedoms of the data subject [3][5].
 
 What does Chinese law say about DPIAs? (out of scope)
 
-> Not in my sources.
+Not in my sources.
 
 What I learned from these runs:
 
@@ -79,13 +79,13 @@ answer() now returns a dict instead of a string: the answer text, the sources, t
 
 One rendered result, for "What is the right to erasure?":
 
-> The right to erasure, also known as the 'right to be forgotten,' allows a data subject to obtain the erasure of personal data concerning them without undue delay. This right applies when the personal data is no longer necessary for the purposes for which it was collected, when the data subject has withdrawn consent, or when the processing does not comply with the GDPR [1][3]. Additionally, if the controller has made the personal data public, they are obliged to inform other controllers processing that data to erase any links or copies [2][4].
->
-> [1] gdpr p.43  ll not adversely affect the rights and freedoms of others. Section 3 Rectif ication and erasure Article 16 Right to rectification The data subject shall have the right to obtain from the controller wi
-> [2] gdpr p.13  purposes in the public interest, scientific or historical research purposes or statistical purposes, or for the establishment, exercise or defence of legal claims. (66) To strengthen the right to be f
-> [3] gdpr p.12  rticular, a data subject should have the right to have his or her personal data erased and no longer processed where the personal data are no longer necessary in relation to the purposes for which the
-> [4] gdpr p.44  rmation society services referred to in Article 8(1). 2. Where the controller has made the personal data public and is obliged pursuant to paragraph 1 to erase the personal data, the controller, takin
-> [5] gdpr p.12  before the information is delivered, the data subject specify the information or processing activities to which the request relates. (64) The controller should use all reasonable measures to verify th
+The right to erasure, also known as the 'right to be forgotten,' allows a data subject to obtain the erasure of personal data concerning them without undue delay. This right applies when the personal data is no longer necessary for the purposes for which it was collected, when the data subject has withdrawn consent, or when the processing does not comply with the GDPR [1][3]. Additionally, if the controller has made the personal data public, they are obliged to inform other controllers processing that data to erase any links or copies [2][4].
+
+- [1] gdpr p.43  ll not adversely affect the rights and freedoms of others. Section 3 Rectif ication and erasure Article 16 Right to rectification The data subject shall have the right to obtain from the controller wi
+- [2] gdpr p.13  purposes in the public interest, scientific or historical research purposes or statistical purposes, or for the establishment, exercise or defence of legal claims. (66) To strengthen the right to be f
+- [3] gdpr p.12  rticular, a data subject should have the right to have his or her personal data erased and no longer processed where the personal data are no longer necessary in relation to the purposes for which the
+- [4] gdpr p.44  rmation society services referred to in Article 8(1). 2. Where the controller has made the personal data public and is obliged pursuant to paragraph 1 to erase the personal data, the controller, takin
+- [5] gdpr p.12  before the information is delivered, the data subject specify the information or processing activities to which the request relates. (64) The controller should use all reasonable measures to verify th
 
 Citation check on the three in-scope demo questions, k=5:
 
@@ -134,3 +134,11 @@ What this does not show:
 - The gap is narrow. "What is a DPIA?" is only 0.036 above the threshold, so an in-scope question with different wording could be refused.
 - The score measures how close the topic is, not whether the passage answers the question. The Chinese law question scores 0.399 because it mentions DPIAs.
 - Eight questions is not an eval. The threshold needs a larger question set before I trust it.
+
+## LangChain loader and splitter
+
+ingest_lc.py builds the same GDPR collection with PyPDFLoader and RecursiveCharacterTextSplitter (800/100) into a separate collection, regulations_lc. It made 527 chunks against my 543, and its boundaries are better: it never cuts a word in half and ends on punctuation far more often (25% of chunks vs 4%), but it still cuts sentences because the PDF has few paragraph breaks.
+
+Page 5 chunk 1 shows it: mine starts mid-word with "cts in one or more Member States..." (the tail of "subjects"), LangChain's starts on a whole word with "processor's or an intermediary's website...".
+
+Retrieval barely changed. Both return mostly the same pages in the top 5 with top scores within 0.04, except "What is a DPIA?" drops to 0.440, right on the guardrail threshold. That needs a look later.
