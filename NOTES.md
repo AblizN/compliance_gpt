@@ -142,3 +142,18 @@ ingest_lc.py builds the same GDPR collection with PyPDFLoader and RecursiveChara
 Page 5 chunk 1 shows it: mine starts mid-word with "cts in one or more Member States..." (the tail of "subjects"), LangChain's starts on a whole word with "processor's or an intermediary's website...".
 
 Retrieval barely changed. Both return mostly the same pages in the top 5 with top scores within 0.04, except "What is a DPIA?" drops to 0.440, right on the guardrail threshold. That needs a look later.
+
+## LangChain chain
+
+rag_chain.py rebuilds answer.py as an LCEL chain: retriever, ChatPromptTemplate from prompts/answer.txt, ChatOpenAI at temperature 0 and StrOutputParser. ask.py now calls it, and answer.py moved to legacy/.
+
+It reads the original regulations collection, not regulations_lc, because "What is a DPIA?" scores 0.440 there, right on the 0.44 threshold.
+
+The retriever returns documents without scores, so answer() makes two lookups:
+
+- similarity_search_with_relevance_scores runs first. If the top score is below the threshold, it refuses before any chat call. Its scores also fill the score field in the sources, matched by chunk id.
+- The chain runs second. RunnableParallel keeps the retrieved docs next to the answer, so the sources come from the same passages the model saw.
+
+The cost is one extra embedding call per question. In return, build_chain() stays a plain retriever-to-answer chain that can be invoked on its own.
+
+Same question, same result: "What is a DPIA?" returns the same five sources (pages 53, 16, 18, 18, 18) and an almost identical answer to the legacy version. The Chinese law question (0.399) and "What is Fish?" (0.154) are refused by the score check, not by the model.
