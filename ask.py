@@ -2,7 +2,7 @@
 import argparse
 
 import config
-from answer import answer, print_result
+from rag_chain import answer, print_result
 
 
 def main() -> None:
