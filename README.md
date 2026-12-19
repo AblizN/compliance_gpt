@@ -24,4 +24,14 @@ python ingest.py
 python ask.py "What is a DPIA?"
 ```
 
-Options: `--k 3` retrieves 3 passages instead of 5, and `--show-scores` prints each source's similarity score.
+Options:
+
+- `--regulation gdpr|hipaa|ai_act` searches only that regulation. Without it, all three are searched.
+- `--k 3` retrieves 3 passages instead of 5.
+- `--show-scores` prints each source's similarity score.
+
+```bash
+python ask.py "What counts as a breach notification deadline?" --regulation gdpr
+```
+
+The chunked text of all three regulations is committed under `data/processed/`, so `python ingest.py` is enough. To rebuild it from the PDFs in `data/raw/`, run `python load.py` and `python chunk.py` first. See [SOURCES.md](SOURCES.md) for where each PDF comes from.

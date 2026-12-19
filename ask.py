@@ -12,9 +12,11 @@ def main() -> None:
                         help=f"passages to retrieve (default {config.TOP_K})")
     parser.add_argument("--show-scores", action="store_true",
                         help="print the similarity score next to each source")
+    parser.add_argument("--regulation", choices=config.REGULATIONS,
+                        help="search only this regulation (default: all)")
     args = parser.parse_args()
 
-    result = answer(args.question, k=args.k)
+    result = answer(args.question, k=args.k, regulation=args.regulation)
     print_result(result, show_scores=args.show_scores)
 
 

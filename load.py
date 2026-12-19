@@ -5,10 +5,6 @@ from pypdf import PdfReader
 
 import config
 
-PDF_PATH = os.path.join(config.RAW_DIR, "gdpr.pdf")
-OUTPUT_PATH = os.path.join(config.PROCESSED_DIR, "gdpr.json")
-
-
 def load_pdf(file_path: str) -> list[str]:
     page_list = []
     reader = PdfReader(file_path)
@@ -48,4 +44,11 @@ def extract_to_json(pdf_path: str, output_path: str, regulation: str) -> None:
 
 
 if __name__ == "__main__":
-    extract_to_json(PDF_PATH, OUTPUT_PATH, "gdpr")
+    # one PDF per regulation: data/raw/<regulation>.pdf -> data/processed/<regulation>.json
+    for regulation in config.REGULATIONS:
+        print(f"### {regulation}")
+        extract_to_json(
+            os.path.join(config.RAW_DIR, f"{regulation}.pdf"),
+            os.path.join(config.PROCESSED_DIR, f"{regulation}.json"),
+            regulation,
+        )

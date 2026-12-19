@@ -39,20 +39,22 @@ def chunk_pages(pages: list[dict]) -> list[dict]:
 
 
 if __name__ == "__main__":
-    in_path = os.path.join(config.PROCESSED_DIR, "gdpr.json")
-    out_path = os.path.join(config.PROCESSED_DIR, "gdpr_chunks.json")
+    # same chunk size and overlap for every regulation
+    for regulation in config.REGULATIONS:
+        in_path = os.path.join(config.PROCESSED_DIR, f"{regulation}.json")
+        out_path = os.path.join(config.PROCESSED_DIR, f"{regulation}_chunks.json")
 
-    with open(in_path, "r", encoding="utf-8") as file:
-        pages = json.load(file)
+        with open(in_path, "r", encoding="utf-8") as file:
+            pages = json.load(file)
 
-    chunks = chunk_pages(pages)
+        chunks = chunk_pages(pages)
 
-    with open(out_path, "w", encoding="utf-8") as file:
-        json.dump(chunks, file, ensure_ascii=False, indent=2)
+        with open(out_path, "w", encoding="utf-8") as file:
+            json.dump(chunks, file, ensure_ascii=False, indent=2)
 
-    lengths = [len(chunk["text"]) for chunk in chunks]
-    print(f"chunks: {len(chunks)}")
-    print(
-        f"length mean: {statistics.mean(lengths):.1f}, min: {min(lengths)}, max: {max(lengths)}"
-    )
+        lengths = [len(chunk["text"]) for chunk in chunks]
+        print(f"{regulation} chunks: {len(chunks)}")
+        print(
+            f"length mean: {statistics.mean(lengths):.1f}, min: {min(lengths)}, max: {max(lengths)}"
+        )
 
