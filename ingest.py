@@ -15,8 +15,10 @@ if __name__ == "__main__":
     client = OpenAI()
     collection = store.get_collection()
 
-    with open(os.path.join(config.PROCESSED_DIR, "gdpr_chunks.json"), "r", encoding="utf-8") as file:
-        chunks = json.load(file)
+    chunks = []
+    for regulation in config.REGULATIONS:
+        with open(os.path.join(config.PROCESSED_DIR, f"{regulation}_chunks.json"), "r", encoding="utf-8") as file:
+            chunks.extend(json.load(file))
 
     ids, docs, metas = [], [], []
 

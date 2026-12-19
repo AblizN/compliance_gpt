@@ -157,3 +157,63 @@ The retriever returns documents without scores, so answer() makes two lookups:
 The cost is one extra embedding call per question. In return, build_chain() stays a plain retriever-to-answer chain that can be invoked on its own.
 
 Same question, same result: "What is a DPIA?" returns the same five sources (pages 53, 16, 18, 18, 18) and an almost identical answer to the legacy version. The Chinese law question (0.399) and "What is Fish?" (0.154) are refused by the score check, not by the model.
+
+## Three regulations and the regulation filter
+
+The library now holds GDPR, HIPAA (45 CFR Part 164) and the EU AI Act in the one regulations collection, each chunk tagged with regulation metadata: gdpr, hipaa or ai_act. load.py, chunk.py and ingest.py loop over config.REGULATIONS, with the same 800/100 chunking for all three.
+
+| regulation | pages | chunks |
+|------------|-------|--------|
+| gdpr       | 88    | 543    |
+| hipaa      | 64    | 429    |
+| ai_act     | 144   | 909    |
+| total      | 296   | 1881   |
+
+Rebuilding from the PDFs gives byte-identical JSON files, and a second ingest keeps the count at 1881, so the ids upsert instead of duplicating.
+
+ask.py --regulation gdpr|hipaa|ai_act passes {"regulation": value} to the retriever. The guardrail's score lookup gets the same filter. Without it, the guardrail would score the best match across all three regulations while the chain searched only one, and the sources would lose their scores because the chunk ids would not match.
+
+Question asked in both regulations: "What counts as a breach notification deadline?"
+
+With --regulation hipaa:
+
+```
+A breach notification deadline is defined as the requirement for a covered entity or business associate to provide notification without unreasonable delay and in no case later than 60 calendar days after the discovery of a breach of unsecured protected health information [1][3][4].
+
+[1] hipaa p.14  (score 0.639)  have been known, to any person, other than the person committing the breach...
+[2] hipaa p.13  (score 0.634)  ater than 60 calendar days after discovery of a breach. (c) Implementation...
+[3] hipaa p.12  (score 0.613)  ch, who is a workforce member or agent of the covered entity...
+[4] hipaa p.13  (score 0.58)   by telephone or other means, as appropriate... § 164.406 Notification...
+[5] hipaa p.14  (score 0.556)  685 Dept. of Health and Human Services § 164.414 by § 164.404(a)...
+```
+
+Without a filter:
+
+```
+A breach notification deadline is defined as the requirement for a covered entity or business associate to provide notification without unreasonable delay and in no case later than 60 calendar days after the discovery of a breach of unsecured protected health information [1][3][4].
+
+[1] hipaa p.14  (score 0.639)  have been known, to any person, other than the person committing the breach...
+[2] hipaa p.13  (score 0.634)  ater than 60 calendar days after discovery of a breach. (c) Implementation...
+[3] hipaa p.12  (score 0.613)  ch, who is a workforce member or agent of the covered entity...
+[4] hipaa p.13  (score 0.58)   by telephone or other means, as appropriate... § 164.406 Notification...
+[5] hipaa p.14  (score 0.556)  685 Dept. of Health and Human Services § 164.414 by § 164.404(a)...
+```
+
+With --regulation gdpr:
+
+```
+A breach notification deadline is defined as the requirement for the controller to notify the supervisory authority of a personal data breach without undue delay and, where feasible, not later than 72 hours after becoming aware of it. If the notification cannot be made within this timeframe, it must be accompanied by reasons for the delay [2][3].
+
+[1] gdpr p.17  (score 0.517)  would call for prompt communication with data subjects...
+[2] gdpr p.17  (score 0.512)  aware that a personal data breach has occurred, the controller should notify...
+[3] gdpr p.52  (score 0.498)  isory authority 1. In the case of a personal data breach, the controller shall...
+[4] gdpr p.17  (score 0.473)  subject. Such notification may result in an intervention of the supervisory...
+[5] gdpr p.17  (score 0.458)  data breach, without undue delay, where that personal data breach is likely...
+```
+
+What this shows:
+
+- With the hipaa filter every source is hipaa, and the answer gives the 60-day rule from section 164.404.
+- Without a filter the sources could mix regulations, but here they do not. HIPAA's breach sections score 0.56 to 0.64, above GDPR's best at 0.52, so all five places go to HIPAA.
+- That is the reason for the filter. Unfiltered, a GDPR user asking about breach deadlines gets HIPAA's 60 days and never sees GDPR's 72 hours (Article 33, p. 52). The gdpr filter brings it back.
+- The guardrail still works per regulation: "What is a DPIA?" with --regulation hipaa scores 0.362 and is refused before the chat call.

@@ -1,5 +1,5 @@
 <role>
-You are a compliance expert in GDPR.
+You are a compliance expert in GDPR, HIPAA and the EU AI Act.
 </role>
 
 <rules>

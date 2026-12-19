@@ -2,6 +2,7 @@
 import sys
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
@@ -26,6 +27,11 @@ def refusal() -> dict:
     return {**REFUSAL, "sources": []}
 
 
+def regulation_filter(regulation: str | None) -> dict | None:
+    """Chroma metadata filter for one regulation, or None to search all of them."""
+    return {"regulation": regulation} if regulation else None
+
+
 @lru_cache(maxsize=1)
 def get_vectorstore() -> Chroma:
     """The collection ingest.py built, opened through LangChain."""
@@ -46,9 +52,12 @@ def format_docs(docs: list[Document]) -> str:
 
 
 @lru_cache(maxsize=8)
-def build_chain(k: int = config.TOP_K) -> Runnable:
+def build_chain(k: int = config.TOP_K, regulation: str | None = None) -> Runnable:
     """question -> {"docs": top-k passages, "question": ..., "answer": text}."""
-    retriever = get_vectorstore().as_retriever(search_kwargs={"k": k})
+    search_kwargs: dict[str, Any] = {"k": k}
+    if regulation:
+        search_kwargs["filter"] = regulation_filter(regulation)
+    retriever = get_vectorstore().as_retriever(search_kwargs=search_kwargs)
     llm = ChatOpenAI(model=config.CHAT_MODEL, temperature=0)
     generate = PROMPT | llm | StrOutputParser()
 
@@ -77,14 +86,17 @@ def build_sources(docs: list[Document], scores: dict[str, float]) -> list[dict]:
     return sources
 
 
-def answer(question: str, k: int = config.TOP_K) -> dict:
-    """Answer one question from the retrieved passages, with its sources."""
+def answer(question: str, k: int = config.TOP_K, regulation: str | None = None) -> dict:
+    """Answer one question from the retrieved passages, with its sources; regulation=None searches all."""
     # guardrail: a weak best match means the question is outside the library, so skip the chat call
-    scored = get_vectorstore().similarity_search_with_relevance_scores(question, k=k)
+    # same filter as the retriever, so the scores and the sources come from the same search
+    scored = get_vectorstore().similarity_search_with_relevance_scores(
+        question, k=k, filter=regulation_filter(regulation)
+    )
     if not scored or scored[0][1] < config.SIMILARITY_THRESHOLD:
         return refusal()
 
-    result = build_chain(k).invoke(question)
+    result = build_chain(k, regulation).invoke(question)
 
     # the model can still refuse when the passages scored well but do not answer the question
     if result["answer"].strip() == REFUSAL["answer"]:
@@ -96,6 +108,7 @@ def answer(question: str, k: int = config.TOP_K) -> dict:
         "sources": build_sources(result["docs"], scores),
         "model": config.CHAT_MODEL,
         "k": k,
+        "regulation": regulation,
     }
 
 
