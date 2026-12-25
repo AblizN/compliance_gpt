@@ -58,7 +58,7 @@ def build_chain(k: int = config.TOP_K, regulation: str | None = None) -> Runnabl
     if regulation:
         search_kwargs["filter"] = regulation_filter(regulation)
     if config.SEARCH_TYPE == "mmr":
-        search_kwargs["fetch_k"] = 20  # mmr picks k diverse chunks out of the top 20
+        search_kwargs["fetch_k"] = config.MMR_FETCH_K
     retriever = get_vectorstore().as_retriever(
         search_type=config.SEARCH_TYPE, search_kwargs=search_kwargs
     )
@@ -93,9 +93,11 @@ def build_sources(docs: list[Document], scores: dict[str, float]) -> list[dict]:
 def answer(question: str, k: int = config.TOP_K, regulation: str | None = None) -> dict:
     """Answer one question from the retrieved passages, with its sources; regulation=None searches all."""
     # guardrail: a weak best match means the question is outside the library, so skip the chat call
-    # same filter as the retriever, so the scores and the sources come from the same search
+    # same filter as the retriever, so the scores and the sources come from the same search;
+    # mmr picks its chunks from the top MMR_FETCH_K matches, so score that many to cover them all
+    score_k = config.MMR_FETCH_K if config.SEARCH_TYPE == "mmr" else k
     scored = get_vectorstore().similarity_search_with_relevance_scores(
-        question, k=k, filter=regulation_filter(regulation)
+        question, k=score_k, filter=regulation_filter(regulation)
     )
     if not scored or scored[0][1] < config.SIMILARITY_THRESHOLD:
         return refusal()
