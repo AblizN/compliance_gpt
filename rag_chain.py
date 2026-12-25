@@ -57,7 +57,11 @@ def build_chain(k: int = config.TOP_K, regulation: str | None = None) -> Runnabl
     search_kwargs: dict[str, Any] = {"k": k}
     if regulation:
         search_kwargs["filter"] = regulation_filter(regulation)
-    retriever = get_vectorstore().as_retriever(search_kwargs=search_kwargs)
+    if config.SEARCH_TYPE == "mmr":
+        search_kwargs["fetch_k"] = 20  # mmr picks k diverse chunks out of the top 20
+    retriever = get_vectorstore().as_retriever(
+        search_type=config.SEARCH_TYPE, search_kwargs=search_kwargs
+    )
     llm = ChatOpenAI(model=config.CHAT_MODEL, temperature=0)
     generate = PROMPT | llm | StrOutputParser()
 

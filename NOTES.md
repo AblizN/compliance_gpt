@@ -217,3 +217,26 @@ What this shows:
 - Without a filter the sources could mix regulations, but here they do not. HIPAA's breach sections score 0.56 to 0.64, above GDPR's best at 0.52, so all five places go to HIPAA.
 - That is the reason for the filter. Unfiltered, a GDPR user asking about breach deadlines gets HIPAA's 60 days and never sees GDPR's 72 hours (Article 33, p. 52). The gdpr filter brings it back.
 - The guardrail still works per regulation: "What is a DPIA?" with --regulation hipaa scores 0.362 and is refused before the chat call.
+
+## Retrieval tuning: k and MMR
+
+tune.py runs five questions at k = 3, 5 and 8, with search_type similarity and mmr (fetch_k=20), and prints the pages each run retrieves. No regulation filter, so chunks from the wrong regulation show up as noise. Each question has one expected page, checked in the PDF.
+
+Cell: hit (Y/N), rank of the expected page, and chunks from another regulation.
+
+| question (expected page)              | sim k=3 | sim k=5 | sim k=8 | mmr k=3       | mmr k=5       | mmr k=8       |
+|---------------------------------------|---------|---------|---------|---------------|---------------|---------------|
+| DPIA (gdpr p.53)                      | Y r1    | Y r1    | Y r1    | Y r1, 1 other | Y r1, 1 other | Y r1, 1 other |
+| Data subject rights (gdpr p.43)       | Y r2    | Y r2    | Y r2    | N             | N             | N             |
+| Breach notice deadline (hipaa p.13)   | Y r1    | Y r1    | Y r1    | Y r1, 1 other | Y r1, 1 other | Y r1, 1 other |
+| Unsecured PHI (hipaa p.12)            | Y r1    | Y r1    | Y r1    | Y r1          | Y r1          | Y r1          |
+| Prohibited AI practices (ai_act p.51) | Y r1    | Y r1    | Y r1    | Y r1          | Y r1          | Y r1          |
+
+What this shows:
+
+- Similarity found the expected page in all 15 runs, always at rank 1 or 2, and never returned another regulation.
+- MMR missed the data subject rights page in every run. It dropped p.43 as too close to the p.12 recital it had already picked. The broad question was the one MMR was expected to help.
+- MMR pulled in a chunk from another regulation on two questions, even at k=3.
+- Larger k under similarity mostly repeats pages already found (k=8 for DPIA adds 17, 53, 53). The one real noise item is the HIPAA table of contents (p.1) at rank 2 for the unsecured PHI question.
+
+Defaults: similarity, k=5. k=3 found every expected page here, but k=5 leaves room for answers spread over several pages, such as the data subject rights in Articles 15 to 22 (pp. 43 to 46). It is also the k the 0.44 guardrail threshold was set with, and with similarity the guardrail scores and the retrieved chunks come from the same search. This is judged by eye on five questions; the golden set and its metrics will test it.
