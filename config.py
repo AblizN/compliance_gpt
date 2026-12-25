@@ -15,4 +15,5 @@ EMBED_MODEL = "text-embedding-3-small"
 CHAT_MODEL = "gpt-4o-mini"
 SIMILARITY_THRESHOLD = 0.44
 TOP_K = 5
+SEARCH_TYPE = "similarity"  # beat mmr in tune.py: mmr missed a page and added other-regulation chunks
 REGULATIONS = ["gdpr", "hipaa", "ai_act"]
