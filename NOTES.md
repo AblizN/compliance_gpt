@@ -243,9 +243,11 @@ Defaults: similarity, k=5. k=3 found every expected page here, but k=5 leaves ro
 
 ## Golden set
 
-eval/golden.json holds questions with known source pages, so retrieval and answers can be measured instead of judged by eye. It starts with ten GDPR questions; q07 to q10 need more than one article. JSON has no comments, so the conventions are written here:
+eval/golden.json holds questions with known source pages, so retrieval and answers can be measured instead of judged by eye. It has 20 questions: 10 on GDPR, 5 on HIPAA and 5 on the EU AI Act. 18 are in scope and 2 (q19, q20) should be refused. JSON has no comments, so the conventions are written here:
 
-- Page numbers are 1-based PDF pages, the same as load.py and the page metadata in Chroma. In gdpr.pdf they also match the page number printed by the Official Journal (L 119/33 is page 33).
+- Page numbers are 1-based PDF pages, the same as load.py and the page metadata in Chroma. In gdpr.pdf they also match the page number printed by the Official Journal (L 119/33 is page 33), and in ai_act.pdf the printed page (51/144 is page 51). In hipaa.pdf they do not: the CFR prints 684 on page 13.
 - expected_pages lists every page that states all or part of the answer, checked in the PDF. Recitals count as well as articles: the 72-hour breach deadline is in Article 33 (p. 52) and in recital 85 (p. 17), and retrieving either one is correct.
 - Pages were chosen by reading the PDF, not by looking at what search returns. Otherwise the set would only confirm the retriever's current behaviour.
 - reference_answer is one or two factual sentences for grading answers.
+- The two refusal questions name a regulation in the library but ask for something its text does not contain. HIPAA penalty amounts are in 45 CFR Part 160, which is not ingested (see SOURCES.md), and the AI Act cannot say who was fined under it. They are harder to refuse than an unrelated question, because the wording is close to real passages and may pass the similarity threshold.
+- For refusal questions, in_scope is false, expected_pages is empty and reference_answer is the refusal text.

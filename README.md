@@ -35,3 +35,10 @@ python ask.py "What counts as a breach notification deadline?" --regulation gdpr
 ```
 
 The chunked text of all three regulations is committed under `data/processed/`, so `python ingest.py` is enough. To rebuild it from the PDFs in `data/raw/`, run `python load.py` and `python chunk.py` first. See [SOURCES.md](SOURCES.md) for where each PDF comes from.
+
+## Evaluation
+
+[eval/golden.json](eval/golden.json) is a golden set of 20 questions: 10 on GDPR, 5 on HIPAA and 5 on the EU AI Act. 18 have an answer in the sources, and 2 do not and should be refused.
+
+- How it was built: expected pages were chosen by reading the regulation PDFs, not from search results. `expected_pages` lists every page that states all or part of the answer.
+- Page numbers are 1-based PDF pages, the same as in the answers' source list. For HIPAA they differ from the printed page numbers.
