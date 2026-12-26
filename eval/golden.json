@@ -78,5 +78,85 @@
     "expected_pages": [12, 13, 43, 44, 45],
     "reference_answer": "Processing their data for direct marketing must stop once they object. They also have the right to have the data erased without undue delay, except where the processing is still necessary for a reason such as a legal obligation or legal claims.",
     "in_scope": true
+  },
+  {
+    "id": "q11",
+    "question": "A billing clerk wants a patient's entire medical record. Does HIPAA allow that?",
+    "regulation": "hipaa",
+    "expected_pages": [20, 43, 44],
+    "reference_answer": "Only if the entire record is specifically justified as reasonably necessary for the purpose. Under the minimum necessary standard, access must be limited to the information staff need for their duties.",
+    "in_scope": true
+  },
+  {
+    "id": "q12",
+    "question": "A breach at our hospital exposed the unsecured health records of 600 residents of one state. Who do we have to notify, and by when?",
+    "regulation": "hipaa",
+    "expected_pages": [12, 13],
+    "reference_answer": "The affected individuals, prominent media outlets serving the state, and the Secretary of HHS. All must be notified without unreasonable delay and no later than 60 calendar days after discovery of the breach.",
+    "in_scope": true
+  },
+  {
+    "id": "q13",
+    "question": "How long does a hospital have to give a patient access to their health records under HIPAA?",
+    "regulation": "hipaa",
+    "expected_pages": [54],
+    "reference_answer": "30 days after receiving the request. It may extend this once, by no more than 30 days, if it gives the patient a written statement of the reasons and the completion date within the first 30 days.",
+    "in_scope": true
+  },
+  {
+    "id": "q14",
+    "question": "Is encryption of electronic health information mandatory under HIPAA?",
+    "regulation": "hipaa",
+    "expected_pages": [5, 6, 9, 11],
+    "reference_answer": "Not strictly: encryption is an addressable specification, not a required one. The entity must implement it if reasonable and appropriate; otherwise it must document why not and implement an equivalent alternative if that is reasonable and appropriate.",
+    "in_scope": true
+  },
+  {
+    "id": "q15",
+    "question": "Can an employer use AI to detect how its employees are feeling?",
+    "regulation": "ai_act",
+    "expected_pages": [12, 51],
+    "reference_answer": "No, using AI systems to infer emotions in the workplace is prohibited. The only exception is for medical or safety reasons.",
+    "in_scope": true
+  },
+  {
+    "id": "q16",
+    "question": "Is an AI tool that filters job applications considered high-risk?",
+    "regulation": "ai_act",
+    "expected_pages": [14, 15, 16, 53, 54, 127],
+    "reference_answer": "Yes, Annex III lists AI systems used for recruitment, including filtering job applications, as high-risk. A system may be exempt if it poses no significant risk, for example because it only performs a narrow procedural task, but never if it profiles people.",
+    "in_scope": true
+  },
+  {
+    "id": "q17",
+    "question": "Do we have to label a deepfake video we made with AI?",
+    "regulation": "ai_act",
+    "expected_pages": [34, 82],
+    "reference_answer": "Yes, deployers must disclose that the content was artificially generated or manipulated. For evidently artistic, satirical or fictional works the disclosure can be made in a way that does not hamper enjoyment of the work, and uses authorised by law to fight crime are exempt.",
+    "in_scope": true
+  },
+  {
+    "id": "q18",
+    "question": "What is the maximum fine for a company that uses a prohibited AI practice?",
+    "regulation": "ai_act",
+    "expected_pages": [115, 116],
+    "reference_answer": "Up to EUR 35 million or 7% of total worldwide annual turnover for the preceding financial year, whichever is higher. For SMEs, including start-ups, it is whichever is lower.",
+    "in_scope": true
+  },
+  {
+    "id": "q19",
+    "question": "What is the maximum civil penalty in dollars for a HIPAA violation?",
+    "regulation": "hipaa",
+    "expected_pages": [],
+    "reference_answer": "Not in my sources.",
+    "in_scope": false
+  },
+  {
+    "id": "q20",
+    "question": "Which company received the first fine under the EU AI Act?",
+    "regulation": "ai_act",
+    "expected_pages": [],
+    "reference_answer": "Not in my sources.",
+    "in_scope": false
   }
 ]
