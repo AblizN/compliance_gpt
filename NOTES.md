@@ -240,3 +240,12 @@ What this shows:
 - Larger k under similarity mostly repeats pages already found (k=8 for DPIA adds 17, 53, 53). The one real noise item is the HIPAA table of contents (p.1) at rank 2 for the unsecured PHI question.
 
 Defaults: similarity, k=5. k=3 found every expected page here, but k=5 leaves room for answers spread over several pages, such as the data subject rights in Articles 15 to 22 (pp. 43 to 46). It is also the k the 0.44 guardrail threshold was set with, and with similarity the guardrail scores and the retrieved chunks come from the same search. This is judged by eye on five questions; the golden set and its metrics will test it.
+
+## Golden set
+
+eval/golden.json holds questions with known source pages, so retrieval and answers can be measured instead of judged by eye. It starts with ten GDPR questions; q07 to q10 need more than one article. JSON has no comments, so the conventions are written here:
+
+- Page numbers are 1-based PDF pages, the same as load.py and the page metadata in Chroma. In gdpr.pdf they also match the page number printed by the Official Journal (L 119/33 is page 33).
+- expected_pages lists every page that states all or part of the answer, checked in the PDF. Recitals count as well as articles: the 72-hour breach deadline is in Article 33 (p. 52) and in recital 85 (p. 17), and retrieving either one is correct.
+- Pages were chosen by reading the PDF, not by looking at what search returns. Otherwise the set would only confirm the retriever's current behaviour.
+- reference_answer is one or two factual sentences for grading answers.

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "q01",
+    "question": "What does pseudonymisation mean under the GDPR?",
+    "regulation": "gdpr",
+    "expected_pages": [33],
+    "reference_answer": "Processing personal data so that it can no longer be attributed to a specific data subject without additional information. That additional information must be kept separately and protected by technical and organisational measures.",
+    "in_scope": true
+  },
+  {
+    "id": "q02",
+    "question": "From what age can a child consent to an online service without a parent's approval?",
+    "regulation": "gdpr",
+    "expected_pages": [37],
+    "reference_answer": "From 16. Member States may set a lower age by law, but not below 13; under the applicable age, the holder of parental responsibility must give or authorise the consent.",
+    "in_scope": true
+  },
+  {
+    "id": "q03",
+    "question": "How long does a company have to respond when someone asks for a copy of their personal data?",
+    "regulation": "gdpr",
+    "expected_pages": [11, 40],
+    "reference_answer": "Without undue delay and at the latest within one month of receiving the request. This can be extended by two further months for complex or numerous requests, if the person is told of the extension and the reasons within the first month.",
+    "in_scope": true
+  },
+  {
+    "id": "q04",
+    "question": "We only have 40 employees. Do we still need to keep records of our processing activities?",
+    "regulation": "gdpr",
+    "expected_pages": [3, 51],
+    "reference_answer": "Organisations with fewer than 250 employees are exempt, unless the processing is likely to result in a risk to data subjects, is not occasional, or includes special categories of data or data on criminal convictions and offences.",
+    "in_scope": true
+  },
+  {
+    "id": "q05",
+    "question": "In what format must personal data be handed over when someone uses their right to data portability?",
+    "regulation": "gdpr",
+    "expected_pages": [13, 45],
+    "reference_answer": "In a structured, commonly used and machine-readable format. The person may also have the data sent directly from one controller to another where technically feasible.",
+    "in_scope": true
+  },
+  {
+    "id": "q06",
+    "question": "In which cases is a data protection impact assessment specifically required?",
+    "regulation": "gdpr",
+    "expected_pages": [18, 53],
+    "reference_answer": "In particular for systematic and extensive automated evaluation of people, including profiling, that leads to decisions with legal or similarly significant effects; large-scale processing of special categories of data or criminal conviction data; and large-scale systematic monitoring of a publicly accessible area.",
+    "in_scope": true
+  },
+  {
+    "id": "q07",
+    "question": "A laptop with encrypted customer data was stolen. Do we have to tell the regulator and the customers?",
+    "regulation": "gdpr",
+    "expected_pages": [17, 52, 53],
+    "reference_answer": "The supervisory authority must be notified, where feasible within 72 hours, unless the breach is unlikely to result in a risk to people. Customers must be told only if the risk to them is likely to be high, and not if measures such as encryption made the data unintelligible to unauthorised persons.",
+    "in_scope": true
+  },
+  {
+    "id": "q08",
+    "question": "What is the deadline for reporting a data breach to the supervisory authority, and what is the maximum fine for missing it?",
+    "regulation": "gdpr",
+    "expected_pages": [17, 52, 82],
+    "reference_answer": "Without undue delay and, where feasible, within 72 hours of becoming aware of the breach. Infringing this obligation can be fined up to EUR 10 million or, for an undertaking, up to 2% of total worldwide annual turnover, whichever is higher.",
+    "in_scope": true
+  },
+  {
+    "id": "q09",
+    "question": "Can we send personal data to a country that has no adequacy decision?",
+    "regulation": "gdpr",
+    "expected_pages": [20, 21, 62, 64],
+    "reference_answer": "Yes, with appropriate safeguards such as binding corporate rules or standard data protection clauses, provided data subjects have enforceable rights and effective legal remedies. Without safeguards, a transfer is allowed only in specific situations, such as explicit consent after being informed of the risks or necessity for a contract.",
+    "in_scope": true
+  },
+  {
+    "id": "q10",
+    "question": "If a customer objects to direct marketing, do we just stop emailing them or can they also make us delete their data?",
+    "regulation": "gdpr",
+    "expected_pages": [12, 13, 43, 44, 45],
+    "reference_answer": "Processing their data for direct marketing must stop once they object. They also have the right to have the data erased without undue delay, except where the processing is still necessary for a reason such as a legal obligation or legal claims.",
+    "in_scope": true
+  }
+]
